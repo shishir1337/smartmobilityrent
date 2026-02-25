@@ -1,0 +1,55 @@
+﻿
+> smart-mobility@0.1.0 lint C:\Users\Elsaa\Documents\arrowbin\aliijar
+> eslint
+
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\(auth)\login\page.tsx
+  34:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\(auth)\signup\page.tsx
+  49:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\admin\bookings\page.tsx
+  6:5  warning  'Filter' is defined but never used        @typescript-eslint/no-unused-vars
+  7:5  warning  'ChevronDown' is defined but never used   @typescript-eslint/no-unused-vars
+  8:5  warning  'MoreVertical' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\admin\layout.tsx
+  12:5  warning  'Truck' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\categories\page.tsx
+  12:5  warning  'ChevronDown' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\dashboard\rentals\page.tsx
+    6:21  warning  'Clock' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+    6:38  warning  'Check' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+    6:45  warning  'AlertTriangle' is defined but never used                                                                    @typescript-eslint/no-unused-vars
+    6:60  warning  'RotateCcw' is defined but never used                                                                        @typescript-eslint/no-unused-vars
+    7:10  warning  'Button' is defined but never used                                                                           @typescript-eslint/no-unused-vars
+    8:10  warning  'Badge' is defined but never used                                                                            @typescript-eslint/no-unused-vars
+   53:12  warning  'activeTab' is assigned a value but never used                                                               @typescript-eslint/no-unused-vars
+   53:23  warning  'setActiveTab' is assigned a value but never used                                                            @typescript-eslint/no-unused-vars
+   59:22  error    Unexpected any. Specify a different type                                                                     @typescript-eslint/no-explicit-any
+  144:8   warning  React Hook useEffect has a missing dependency: 'supabase'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\layout.tsx
+  51:9  warning  Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font  @next/next/no-page-custom-font
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\app\page.tsx
+   67:18  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  266:57  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  279:19  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  279:31  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\components\layout\footer.tsx
+  19:34  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\components\layout\header.tsx
+  6:10  warning  'SearchOverlay' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Elsaa\Documents\arrowbin\aliijar\src\components\ui\card.tsx
+  60:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 25 problems (8 errors, 17 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,395 @@
+# AliIjar — Rental Platform Implementation Plan
+
+A fully functional rental platform for medical, baby, and electronic products in Qatar. Mobile-first design (99.99% mobile users), built with **Next.js 16 + Supabase + Stripe + Google Maps API + Tailwind CSS v4**.
+
+> [!IMPORTANT]
+> This is a **large-scale project**. We'll implement it in phases. This plan covers **Phase 1 (Foundation & Design System)** and **Phase 2 (Database & Auth)** in full detail. Subsequent phases will be planned as we progress.
+
+---
+
+## User Review Required
+
+> [!WARNING]
+> **Supabase Setup Required**: You'll need to provide your Supabase project URL and anon key. Create a project at [supabase.com](https://supabase.com) if you haven't already.
+
+> [!WARNING]
+> **Stripe Setup Required**: You'll need Stripe publishable key and secret key for payment integration (Phase 4). Not needed for Phase 1-2.
+
+> [!WARNING]
+> **Google Maps API Key Required**: You'll need a Google Maps API key with Maps JavaScript API, Places API, and Geocoding API enabled. Used for live customer location sharing during delivery (Uber-style).
+
+> [!IMPORTANT]
+> **Tailwind CSS v4 is already installed**. The project uses PostCSS-based TailwindCSS. We'll use Tailwind classes for the mobile-first responsive design since it's already configured.
+
+**Key Design Decisions:**
+1. **Mobile-first**: All layouts designed for 375px+ screens first, with progressive enhancement for tablets/desktop
+2. **App-like navigation**: Bottom tab bar for mobile, sidebar for desktop admin
+3. **Server Components by default**: Using Next.js App Router with RSC where possible, client components only when needed
+4. **Supabase Row Level Security (RLS)**: All data access secured at the database level
+5. **Stripe Checkout**: Using Stripe hosted checkout for PCI compliance
+
+---
+
+## Architecture Overview
+
+```mermaid
+graph TB
+    subgraph Client["Client (Mobile-First)"]
+        A["Next.js App Router"]
+        B["React Server Components"]
+        C["Client Components (interactive)"]
+    end
+
+    subgraph Backend["Backend"]
+        D["Next.js API Routes"]
+        E["Supabase Client"]
+        F["Stripe SDK"]
+    end
+
+    subgraph Services["External Services"]
+        G["Supabase (Auth + DB + Storage)"]
+        H["Stripe (Payments)"]
+        I["Google Maps (Location + Geocoding)"]
+    end
+
+    A --> B
+    A --> C
+    C --> D
+    C --> I
+    D --> E
+    D --> F
+    E --> G
+    F --> H
+```
+
+---
+
+## Phase 1: Foundation & Design System
+
+### Dependencies
+
+#### [MODIFY] [package.json](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/package.json)
+Add the following dependencies:
+- `@supabase/supabase-js` — Supabase client
+- `@supabase/ssr` — Supabase server-side helpers for Next.js
+- `stripe` — Stripe Node.js SDK
+- `@stripe/stripe-js` — Stripe client-side SDK
+- `@vis.gl/react-google-maps` — Official Google Maps React components
+- `lucide-react` — Icon library (lightweight, tree-shakeable)
+- `zustand` — Lightweight state management
+- `date-fns` — Date utility library
+- `sonner` — Toast notifications
+- `embla-carousel-react` — Lightweight carousel for product images
+
+---
+
+### Supabase Configuration
+
+#### [NEW] [.env.local](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/.env.local)
+Environment variables template:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- `STRIPE_SECRET_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+- `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
+- `NEXT_PUBLIC_SITE_URL`
+
+#### [NEW] [src/lib/supabase/client.ts](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/lib/supabase/client.ts)
+Browser-side Supabase client using `createBrowserClient`
+
+#### [NEW] [src/lib/supabase/server.ts](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/lib/supabase/server.ts)
+Server-side Supabase client using `createServerClient` with cookie handling
+
+#### [NEW] [src/lib/supabase/middleware.ts](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/lib/supabase/middleware.ts)
+Middleware helper to refresh auth tokens
+
+#### [NEW] [src/middleware.ts](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/middleware.ts)
+Next.js middleware for auth session refresh and route protection
+
+---
+
+### Design System & Global Styles
+
+#### [MODIFY] [src/app/globals.css](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/app/globals.css)
+Complete mobile-first design system:
+- CSS custom properties for colors (dark teal/green primary, warm accent)
+- Typography scale optimized for mobile
+- Spacing scale
+- Border radius tokens
+- Shadow tokens
+- Animation keyframes (slide-up, fade-in, pulse, shimmer for loading)
+- Base element resets optimized for touch targets (min 44px)
+
+---
+
+### Reusable UI Components
+
+#### [NEW] [src/components/ui/button.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/button.tsx)
+Button component with variants: primary, secondary, outline, ghost, danger. Sizes: sm, md, lg. Full-width option for mobile. Loading state with spinner.
+
+#### [NEW] [src/components/ui/input.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/input.tsx)
+Input component with label, error state, helper text. Optimized for mobile keyboards (inputMode, autoComplete).
+
+#### [NEW] [src/components/ui/card.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/card.tsx)
+Card component with hover effects, clickable variant, image slot.
+
+#### [NEW] [src/components/ui/badge.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/badge.tsx)
+Badge for status (Active, Pending, Overdue, etc.) and categories.
+
+#### [NEW] [src/components/ui/modal.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/modal.tsx)
+Bottom sheet modal for mobile (slides up from bottom), regular modal for desktop.
+
+#### [NEW] [src/components/ui/select.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/select.tsx)
+Custom select with mobile-friendly dropdown.
+
+#### [NEW] [src/components/ui/loading.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/loading.tsx)
+Loading spinners, skeleton cards, shimmer effects.
+
+#### [NEW] [src/components/ui/toast-provider.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/ui/toast-provider.tsx)
+Sonner toast provider integrated into layout.
+
+---
+
+### Layout & Navigation
+
+#### [NEW] [src/components/layout/mobile-nav.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/layout/mobile-nav.tsx)
+Bottom tab bar navigation for mobile:
+- Home, Categories, Cart, My Rentals, Profile
+- Active indicator, badge for notifications
+- 56px height, safe area padding for notched phones
+
+#### [NEW] [src/components/layout/header.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/layout/header.tsx)
+Top header with:
+- Logo
+- Search icon (opens full-screen search on mobile)
+- Notification bell with badge
+- Location pin (current pickup location)
+
+#### [NEW] [src/components/layout/search-overlay.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/layout/search-overlay.tsx)
+Full-screen search overlay for mobile with recent searches, suggestions.
+
+#### [MODIFY] [src/app/layout.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/app/layout.tsx)
+Update root layout:
+- Add Inter/Outfit font from Google Fonts
+- Add toast provider
+- Add mobile-nav at the bottom
+- Add header at the top
+- Add proper meta tags & viewport settings
+- Set body padding for mobile nav + header
+
+---
+
+## Phase 2: Database Schema & Auth
+
+### Database Schema
+
+#### [NEW] [supabase/schema.sql](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/supabase/schema.sql)
+Complete database schema:
+
+**Tables:**
+| Table | Purpose |
+|-------|---------|
+| `profiles` | Extended user info (phone, role, address) |
+| `categories` | Product categories (Wheelchair, Baby, Electronics, Medical) |
+| `products` | All products (rental + micro-sale) |
+| `product_images` | Product photo gallery |
+| `product_pricing` | Pricing tiers (hourly/daily/weekly/monthly) |
+| `branches` | Self-collection branch locations |
+| `bookings` | Rental bookings with full lifecycle |
+| `booking_extensions` | Extension requests for active rentals |
+| `micro_orders` | Micro-product purchase orders |
+| `micro_order_items` | Individual items in micro-orders |
+| `payments` | Payment records (Stripe + COD) |
+| `reviews` | Product reviews & ratings |
+| `notifications` | In-app notification queue |
+| `delivery_staff` | Delivery personnel |
+
+**Key relationships:**
+- `products` → `categories` (many-to-one)
+- `products` → `product_images` (one-to-many)
+- `products` → `product_pricing` (one-to-many)
+- `bookings` → `products`, `profiles` (many-to-one)
+- `bookings` → `booking_extensions` (one-to-many)
+- `payments` → `bookings` or `micro_orders`
+
+**Enums:**
+- `booking_status`: pending, approved, out_for_delivery, delivered, active, extension_requested, overdue, returned, cancelled
+- `pickup_type`: airport, hotel, home, self_collect
+- `payment_method`: online, cash_on_delivery, installment
+- `payment_status`: pending, paid, partial, refunded, failed
+- `product_type`: rental, micro_sale
+- `user_role`: customer, admin, delivery_staff
+
+**RLS Policies:**
+- Customers can only read their own bookings/orders
+- Admins can read/write all records
+- Products and categories are publicly readable
+- Profiles are only accessible by the owner or admin
+
+---
+
+### Auth System
+
+#### [NEW] [src/app/(auth)/login/page.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/app/(auth)/login/page.tsx)
+Mobile-optimized login page:
+- Email + password login
+- Google (Gmail) OAuth login button
+- "Remember me" option
+- Link to sign up
+- Clean, app-like design
+
+#### [NEW] [src/app/(auth)/signup/page.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/app/(auth)/signup/page.tsx)
+Sign up page:
+- Name, Email, Phone, Password
+- Google OAuth option
+- Terms acceptance checkbox
+
+#### [NEW] [src/app/(auth)/layout.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/app/(auth)/layout.tsx)
+Auth layout without the main nav (clean full-screen auth forms)
+
+#### [NEW] [src/app/auth/callback/route.ts](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/app/auth/callback/route.ts)
+OAuth callback handler for Google sign-in
+
+#### [NEW] [src/lib/auth/hooks.ts](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/lib/auth/hooks.ts)
+Custom hooks: `useUser()`, `useAuth()`, `useRequireAuth()`
+
+---
+
+---
+
+## Live Location Tracking (Uber-Style Delivery)
+
+> [!NOTE]
+> **Concept**: After a customer books a home delivery, they share their live GPS location. Admin sees all active deliveries on a map and dispatches from there — no separate driver app needed.
+
+### Customer Side
+
+#### [NEW] [src/components/location/location-share.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/location/location-share.tsx)
+Live location sharing component:
+- Uses `navigator.geolocation.watchPosition()` for real-time GPS
+- Shows a map with the customer's pin (draggable for correction)
+- Sends location updates to Supabase `booking_locations` table via realtime
+- Customer can toggle sharing on/off
+- Auto-activates when delivery status is "out_for_delivery"
+
+#### [NEW] [src/components/location/location-picker.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/components/location/location-picker.tsx)
+Location picker for booking flow (Home delivery):
+- Google Maps with draggable pin
+- "Use my current location" button
+- Places Autocomplete search for address
+- Reverse geocoding to get formatted address from pin
+- Saves lat/lng + formatted address to booking
+
+### Admin Side
+
+#### [NEW] [src/app/admin/deliveries/page.tsx](file:///c:/Users/Elsaa/Documents/arrowbin/aliijar/src/app/admin/deliveries/page.tsx)
+Live delivery tracking dashboard:
+- Full-screen map showing all active delivery bookings as pins
+- Each pin shows customer name, product, and status
+- Click pin → side panel with booking details, contact info, call/WhatsApp button
+- Real-time updates via Supabase Realtime subscriptions
+- Filter by pickup type, status, date
+- "Start Delivery" / "Mark Delivered" actions directly from map
+
+### Database Addition
+
+Add `booking_locations` table to schema:
+
+| Column | Type | Purpose |
+|--------|------|--------|
+| `id` | uuid | Primary key |
+| `booking_id` | uuid FK | Links to booking |
+| `latitude` | decimal | GPS lat |
+| `longitude` | decimal | GPS lng |
+| `formatted_address` | text | Reverse-geocoded address |
+| `is_live` | boolean | Whether customer is actively sharing |
+| `updated_at` | timestamptz | Last location update |
+
+### Flow
+
+```mermaid
+sequenceDiagram
+    participant C as Customer (Mobile)
+    participant S as Supabase Realtime
+    participant A as Admin Dashboard
+
+    C->>C: Books home delivery
+    C->>C: Picks location on map (booking flow)
+    C->>S: Saves initial lat/lng to booking_locations
+    Note over A: Admin approves booking
+    A->>S: Updates status → out_for_delivery
+    S->>C: Realtime notification: "Delivery on the way!"
+    C->>C: Auto-starts live location sharing
+    C->>S: Streams GPS updates every 10s
+    S->>A: Realtime location updates on map
+    A->>A: Sees customer pin moving on map
+    A->>S: Marks as delivered
+    S->>C: "Your delivery is complete!"
+    C->>C: Location sharing stops
+```
+
+---
+
+## Phase 3-8 (High-Level — Detailed Later)
+
+### Phase 3: Customer Pages
+- Homepage with hero, categories, featured products, search
+- Product listing with filters
+- Rental product detail page
+- Micro-sale product detail page
+
+### Phase 4: Booking Flow
+- Multi-step booking wizard
+- Stripe payment integration
+- Booking confirmation
+
+### Phase 5: Customer Dashboard
+- Active rentals with countdown timer
+- Extension flow
+- Notifications
+
+### Phase 6: Admin Dashboard
+- Stats overview
+- Booking management
+- Product CRUD
+- Payment tracking
+
+### Phase 7: Business Logic
+- API routes for all operations
+- Stripe webhooks
+- Late fee calculations
+- Email notifications
+
+### Phase 8: Polish
+- PWA, SEO, performance, error handling
+
+---
+
+## Verification Plan
+
+### Phase 1 Verification
+
+#### Automated
+- Run `pnpm build` to verify all components compile correctly
+- Run `pnpm lint` to check for code quality issues
+
+#### Browser Testing
+- Open the dev server (`pnpm dev`) and verify:
+  1. Mobile navigation renders at the bottom (test at 375px viewport)
+  2. Header renders with logo and icons
+  3. Design system colors and typography apply correctly
+  4. All UI components render properly (we'll create a temporary `/components-preview` page)
+  5. Touch targets are minimum 44px
+  6. Animations are smooth (slide-up modal, etc.)
+
+### Phase 2 Verification
+- Verify Supabase schema deploys without errors
+- Test sign up / login flow with email
+- Test Google OAuth flow
+- Verify RLS policies block unauthorized access
+- Verify middleware redirects unauthenticated users from protected routes
+
+> [!NOTE]
+> After Phase 1 & 2 approval, I'll build out a live component preview page so you can see and approve all the UI components on your phone before we proceed to building out the full pages.
